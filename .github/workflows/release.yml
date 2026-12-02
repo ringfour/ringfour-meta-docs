@@ -1,0 +1,17 @@
+name: Release Meta Docs
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/package-public-docs.py "$GITHUB_REF_NAME" "$GITHUB_SHA" dist
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "$GITHUB_REF_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}
